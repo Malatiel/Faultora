@@ -60,6 +60,11 @@ jobs:
       cancel-in-progress: false
     env:
       NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+      # Maven 3.9.9 already retries HTTP 429; allow a longer recovery interval.
+      MAVEN_ARGS: >-
+        -Daether.connector.http.retryHandler.count=3
+        -Daether.connector.http.retryHandler.interval=30000
+        -Daether.connector.http.retryHandler.intervalMax=120000
       # The CVSS base score at and above which a finding blocks, the same here
       # and in the release gate. Waivers live in .github/vulnerability-exceptions.json.
       VULNERABILITY_THRESHOLD: '7.0'
@@ -69,7 +74,18 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: 'maven'
+      # The verify-only jobs do not populate install and scanner plugins.
+      - name: Restore Maven scan cache
+        if: env.NVD_API_KEY != ''
+        id: maven-cache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper/dists
+          key: maven-scan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties', '.mvn/extensions.xml', '.github/workflows/ci.yml') }}
+          restore-keys: |
+            maven-scan-${{ runner.os }}-${{ runner.arch }}-
       - name: Get UTC date
         if: env.NVD_API_KEY != ''
         id: date
@@ -97,6 +113,14 @@ jobs:
             -DnvdMaxRetryCount=5 \
             -Dformats=HTML,JSON \
             -B
+      - name: Save Maven scan cache
+        if: success() && env.NVD_API_KEY != '' && steps.maven-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper/dists
+          key: maven-scan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties', '.mvn/extensions.xml', '.github/workflows/ci.yml') }}
       - name: Save Dependency Check database
         if: success() && env.NVD_API_KEY != '' && steps.odc-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
