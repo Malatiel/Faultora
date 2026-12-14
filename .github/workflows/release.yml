@@ -41,6 +41,7 @@ jobs:
           key: maven-release-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties', '.mvn/extensions.xml', '.github/workflows/release.yml') }}
           restore-keys: |
             maven-release-${{ runner.os }}-${{ runner.arch }}-
+            maven-scan-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Verify tag matches project version
         shell: bash

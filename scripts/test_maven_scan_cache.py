@@ -38,6 +38,16 @@ class MavenScanCacheTest(unittest.TestCase):
                     self.assertIn(dependency, key)
         self.assertEqual(len(keys), len(set(keys)), "release and scan fill different plugins")
 
+    def test_a_new_release_tag_can_restore_the_default_branch_scan_cache(self):
+        workflows = dict(jobs())
+        scan = step(workflows["ci.yml"], "Restore Maven scan cache")
+        scan_key = re.search(r"^\s+key: (.+)$", scan, re.M).group(1)
+        prefix = scan_key[:scan_key.index("${{ hashFiles(")]
+        release = step(workflows["release.yml"], "Restore Maven scan cache")
+        restore_keys = re.search(r"restore-keys: \|\n((?: +[^\n]+\n)+)", release).group(1)
+        self.assertIn(prefix, [line.strip() for line in restore_keys.splitlines()],
+                      "a new tag cannot read a previous tag's release cache")
+
     def test_only_artifacts_and_wrapper_distributions_are_cached(self):
         for filename, job in jobs():
             with self.subTest(workflow=filename):
