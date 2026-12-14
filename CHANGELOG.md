@@ -2,6 +2,15 @@
 
 All notable changes to Faultora are documented in this file.
 
+## Unreleased
+
+### Fixed
+
+- Dependency scans and releases keep their Maven plugins in separate caches
+  from verify-only CI jobs and save completed downloads before the vulnerability
+  gate. Maven waits longer between its bounded HTTP retries when a repository
+  returns HTTP 429.
+
 ## 1.0.1
 
 ### Fixed
