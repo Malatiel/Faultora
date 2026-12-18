@@ -137,6 +137,9 @@ CI to catch regressions.
 See the [support guide](https://github.com/Malatiel/Faultora/blob/main/SUPPORT.md)
 for troubleshooting, reporting issues, and sharing diagnostics safely.
 
+Share first-run results and scenario questions in the
+[Faultora feedback discussion](https://github.com/Malatiel/Faultora/discussions/4).
+
 ## What 1.0.1 includes
 
 In short: OpenAPI, AsyncAPI and read-only database catalogs; HTTP and Kafka
